@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Combined Portfolio / ToDo / Products</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --bg:#f0f4f8;
+      --card:#fff;
+      --radius:12px;
+      --shadow:0 12px 32px rgba(0,0,0,0.06);
+      --accent:#2563eb;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;background:var(--bg);color:#1f2937;min-height:100vh;display:flex;flex-direction:column;}
+    header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+    .logo{font-weight:700;font-size:1.1rem;}
+    nav{display:flex;gap:0.75rem;flex-wrap:wrap;}
+    nav button{background:none;border:none;cursor:pointer;font-weight:600;padding:6px 10px;border-radius:6px;position:relative;outline:none;}
+    nav button.active, nav button:hover{background:rgba(37,99,235,0.1);}
+    main{flex:1;}
+    .section{padding:2.5rem 1rem;max-width:1080px;margin:auto;display:none;}
+    .section.active{display:block;}
+    .grid{display:grid;gap:1.25rem;}
+    .card{background:var(--card);padding:1rem 1.25rem;border-radius:var(--radius);box-shadow:var(--shadow);}
+    h1,h2{margin-top:0;}
+    .btn{display:inline-block;background:var(--accent);color:#fff;padding:0.55rem 1rem;border:none;border-radius:8px;text-decoration:none;font-size:0.9rem;cursor:pointer;}
+    footer{padding:1rem;text-align:center;font-size:0.8rem;background:#fff;margin-top:2rem;border-top:1px solid #e5e7eb;}
+
+    /* Portfolio Projects Grid */
+    .projects-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+
+    /* ToDo */
+    #todo-app{max-width:700px;margin-top:0;}
+    #todo-form{display:flex;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap;}
+    #todo-form input{flex:1;min-width:150px;padding:0.55rem;border:1px solid #d1d5db;border-radius:6px;}
+    #todo-form button{padding:0.55rem 1rem;border:none;border-radius:6px;cursor:pointer;background:var(--accent);color:#fff;}
+    .filters{margin-bottom:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;}
+    .filters button{padding:6px 12px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:0.75rem;}
+    .filters button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    #todo-list{list-style:none;padding:0;margin:0;}
+    #todo-list li{display:flex;justify-content:space-between;align-items:center;padding:0.6rem;border-bottom:1px solid #e2e8f0;border-radius:4px;margin-bottom:4px;background:#f9fafb;}
+    #todo-list li.done span{text-decoration:line-through;opacity:0.6;}
+    #todo-list button.close{background:none;border:none;cursor:pointer;font-size:1rem;color:#9ca3af;}
+
+    /* Products */
+    .controls{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;align-items:flex-end;}
+    .controls label{display:flex;flex-direction:column;font-size:0.75rem;}
+    .controls select, .controls input{padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;margin-top:4px;min-width:120px;}
+    #products-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+    .product-card{padding:1rem;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.04);}
+    .product-card h4{margin:0 0 4px;}
+    .small{font-size:0.8rem;color:#555;margin:4px 0;}
+    .price{font-weight:700;margin:4px 0;}
+    .rating{display:inline-block;background:#f1f5f9;padding:4px 8px;border-radius:999px;font-size:0.7rem;}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .controls{flex-direction:column;align-items:stretch;}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">MyCombinedApp</div>
+    <nav aria-label="Main navigation">
+      <button data-target="about" class="active">About</button>
+      <button data-target="projects">Projects</button>
+      <button data-target="todo">To-Do</button>
+      <button data-target="products">Products</button>
+      <button data-target="contact">Contact</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- About -->
+    <section id="about" class="section active">
+      <div class="card">
+        <h1>About Me</h1>
+        <p>Hi, I'm a developer building full-stack experiences. This combined app demonstrates portfolio, task persistence, and dynamic product UI using vanilla HTML/CSS/JS.</p>
+        <p><strong>Skills:</strong> HTML, CSS, JavaScript, localStorage, responsive design.</p>
+      </div>
+    </section>
+
+    <!-- Projects summary -->
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <div class="grid projects-grid">
+        <div class="card">
+          <h3>To-Do List</h3>
+          <p>Persistent tasks via localStorage with filtering and removal.</p>
+          <span class="btn" onclick="showSection('todo')">Open</span>
+        </div>
+        <div class="card">
+          <h3>Product Listing</h3>
+          <p>Interactive filtering, sorting, and price constraints.</p>
+          <span class="btn" onclick="showSection('products')">Open</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- To-Do -->
+    <section id="todo" class="section">
+      <h2>To-Do List</h2>
+      <div id="todo-app" class="card">
+        <form id="todo-form">
+          <input type="text" id="todo-input" placeholder="New task..." required />
+          <button type="submit">Add Task</button>
+        </form>
+        <div class="filters">
+          <button data-filter="all" class="active">All</button>
+          <button data-filter="active">Active</button>
+          <button data-filter="completed">Completed</button>
+        </div>
+        <ul id="todo-list"></ul>
+        <div style="margin-top:8px;">
+          <button id="clear-completed" class="btn" style="padding:6px 14px;font-size:0.8rem;">Clear Completed</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section id="products" class="section">
+      <h2>Product Listing</h2>
+      <div class="card">
+        <div class="controls">
+          <label>Category
+            <select id="filter-category">
+              <option value="all">All</option>
+            </select>
+          </label>
+          <label>Sort
+            <select id="sort-by">
+              <option value="price-asc">Price ↑</option>
+              <option value="price-desc">Price ↓</option>
+              <option value="rating-desc">Rating ↓</option>
+              <option value="rating-asc">Rating ↑</option>
+            </select>
+          </label>
+          <label>Max Price
+            <input type="number" id="max-price" placeholder="e.g., 100" />
+          </label>
+          <div>
+            <button id="reset" class="btn" style="padding:8px 12px;font-size:0.75rem;">Reset</button>
+          </div>
+        </div>
+        <div id="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <h2>Contact</h2>
+      <div class="card" style="max-width:700px;">
+        <form id="contact-form">
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <div style="flex:1;min-width:140px;">
+              <label>Name<br/>
+                <input type="text" name="name" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+              </label>
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label>Email<br/>
+                <input type="email" name="email" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <label>Message<br/>
+              <textarea name="message" rows="5" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;"></textarea>
+            </label>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>&copy; <span id="year"></span> MyCombinedApp. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // navigation
+    const navButtons = document.querySelectorAll('nav button');
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById(id);
+      if (sec) sec.classList.add('active');
+      navButtons.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+    }
+    navButtons.forEach(b => {
+      b.addEventListener('click', () => showSection(b.dataset.target));
+    });
+
+    // footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- To-Do Logic ---------- */
+    const STORAGE_KEY = 'combined_app_todos';
+    let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const form = document.getElementById('todo-form');
+    const input = document.getElementById('todo-input');
+    const list = document.getElementById('todo-list');
+    let currentFilter = 'all';
+
+    function saveTodos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+      list.innerHTML = '';
+      const filtered = todos.filter(t => {
+        if (currentFilter === 'active') return !t.done;
+        if (currentFilter === 'completed') return t.done;
+        return true;
+      });
+      filtered.forEach((todo, i) => {
+        const li = document.createElement('li');
+        if (todo.done) li.classList.add('done');
+        li.innerHTML = `
+          <label style="flex:1;display:flex;gap:8px;align-items:center;">
+            <input type="checkbox" ${todo.done ? 'checked' : ''} data-index="${i}" />
+            <span>${todo.text}</span>
+          </label>
+          <div>
+            <button class="close" data-delete="${i}" aria-label="delete">✕</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ text, done: false, created: Date.now() });
+      input.value = '';
+      saveTodos();
+      renderTodos();
+    });
+
+    list.addEventListener('change', e => {
+      if (e.target.matches('input[type="checkbox"]')) {
+        const idx = e.target.dataset.index;
+        todos[idx].done = e.target.checked;
+        saveTodos();
+        renderTodos();
+      }
+    });
+
+    list.addEventListener('click', e => {
+      if (e.target.matches('button[data-delete]')) {
+        const idx = e.target.dataset.delete;
+        todos.splice(idx, 1);
+        saveTodos();
+        renderTodos();
+      }
+    });
+
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filters button').forEach(b=>b.classList.toggle('active', b===btn));
+        renderTodos();
+      });
+    });
+
+    document.getElementById('clear-completed').addEventListener('click', () => {
+      todos = todos.filter(t => !t.done);
+      saveTodos();
+      renderTodos();
+    });
+
+    renderTodos();
+
+    /* ---------- Products Logic ---------- */
+    const products = [
+      { id:1, name:'Wireless Headphones', category:'Electronics', price:99.99, rating:4.5 },
+      { id:2, name:'Running Shoes', category:'Sportswear', price:79.99, rating:4.2 },
+      { id:3, name:'Coffee Mug', category:'Home', price:12.5, rating:4.9 },
+      { id:4, name:'Smart Watch', category:'Electronics', price:199.99, rating:4.1 },
+      { id:5, name:'Yoga Mat', category:'Sportswear', price:25.0, rating:4.7 },
+      { id:6, name:'Desk Lamp', category:'Home', price:34.0, rating:4.3 },
+      { id:7, name:'Bluetooth Speaker', category:'Electronics', price:59.99, rating:4.6 },
+      { id:8, name:'Water Bottle', category:'Sportswear', price:15.0, rating:4.8 },
+    ];
+    const grid = document.getElementById('products-grid');
+    const categorySelect = document.getElementById('filter-category');
+    const sortSelect = document.getElementById('sort-by');
+    const maxPriceInput = document.getElementById('max-price');
+    const resetBtn = document.getElementById('reset');
+
+    // populate category dropdown
+    const cats = ['all', ...new Set(products.map(p => p.category))];
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+      categorySelect.appendChild(opt);
+    });
+
+    function renderProducts(list) {
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<p>No products match.</p>';
+        return;
+      }
+      list.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'product-card';
+        div.innerHTML = `
+          <h4>${p.name}</h4>
+          <div class="small">Category: ${p.category}</div>
+          <div class="price">$${p.price.toFixed(2)}</div>
+          <div class="rating">Rating: ${p.rating.toFixed(1)}</div>
+          <button class="btn" style="margin-top:6px;">Add to cart</button>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function applyProductFilters() {
+      let filtered = [...products];
+      const cat = categorySelect.value;
+      if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
+      const maxP = parseFloat(maxPriceInput.value);
+      if (!isNaN(maxP)) filtered = filtered.filter(p => p.price <= maxP);
+      const sortVal = sortSelect.value;
+      if (sortVal === 'price-asc') filtered.sort((a,b)=> a.price - b.price);
+      if (sortVal === 'price-desc') filtered.sort((a,b)=> b.price - a.price);
+      if (sortVal === 'rating-asc') filtered.sort((a,b)=> a.rating - b.rating);
+      if (sortVal === 'rating-desc') filtered.sort((a,b)=> b.rating - a.rating);
+      renderProducts(filtered);
+    }
+
+    [categorySelect, sortSelect, maxPriceInput].forEach(el => {
+      el.addEventListener('input', applyProductFilters);
+    });
+    resetBtn.addEventListener('click', () => {
+      categorySelect.value='all';
+      sortSelect.value='price-asc';
+      maxPriceInput.value='';
+      applyProductFilters();
+    });
+
+    applyProductFilters();
+
+    /* ---------- Contact form stub ---------- */
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      alert('Thanks! Message received (stub).');
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
